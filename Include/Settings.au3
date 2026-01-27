@@ -426,44 +426,50 @@ EndFunc ;==>_ExitSettings
 
 Local $tab_text = "Specify a tabname, amount of spammers, and amount of pressers." & @CRLF & "Example: Default,4,1"
 
-Local $HotkeyBaseText = "Press a key." & @CRLF & "This key will be the base for this hotkey." & @CRLF & "Example: Press SHIFT and your hotkeys will be SHIFT + the key you set for the action." & @CRLF & "Some keys might be displayed as ?? but will still work."
+Local $HotkeyBaseText = "Press a key." & @CRLF & "This key will be the base for this hotkey." & @CRLF & "Example: Press SHIFT and your hotkeys will be SHIFT + the key you set for the action." & @CRLF & "Press '-' to disable the base key (single-key hotkeys)." & @CRLF & "Some keys might be displayed as ?? but will still work."
 
 Func _OnSettingsButtonClickEditHotkeySpam()
-   ; Get presser index
    SplashTextOn("Edit hotkey base for spammers", $HotkeyBaseText, 300, 100, WinGetPos($hMainGUI)[0], WinGetPos($hMainGUI)[1]+100, 0, "", 8)
    Local $pressed = False
-   ; loop until key is pressed
    While Not $pressed
-	  ; check all possible keys
-	  For $h = 8 To 254
-		 Local $hex = Hex($h)
-		 If _IsPressed($hex, $hDLL) Then
-			$iHotkeyBaseSpam = $hex
-			GUICtrlSetData($u_HotkeySpammer, _HexToKey($hex))
-			$pressed = True
-			ExitLoop
-		 EndIf
-	  Next
+      For $h = 8 To 254
+         Local $hex = Hex($h)
+         If _IsPressed($hex, $hDLL) Then
+            ; '-' disables the base key
+            If $hex = Hex(189) Then
+               $iHotkeyBaseSpam = "-"
+               GUICtrlSetData($u_HotkeySpammer, "-")
+            Else
+               $iHotkeyBaseSpam = $hex
+               GUICtrlSetData($u_HotkeySpammer, _HexToKey($hex))
+            EndIf
+            $pressed = True
+            ExitLoop
+         EndIf
+      Next
    WEnd
    SplashOff()
 EndFunc   ;==>_OnSettingsButtonClickEditHotkeySpam
 
 Func _OnSettingsButtonClickEditHotkeyPress()
-   ; Get presser index
    SplashTextOn("Edit hotkey base for pressers", $HotkeyBaseText, 300, 100, WinGetPos($hMainGUI)[0], WinGetPos($hMainGUI)[1]+100, 0, "", 8)
    Local $pressed = False
-   ; loop until key is pressed
    While Not $pressed
-	  ; check all possible keys
-	  For $h = 8 To 254
-		 Local $hex = Hex($h)
-		 If _IsPressed($hex, $hDLL) Then
-			$iHotkeyBasePress = $hex
-			GUICtrlSetData($u_HotkeyPresser, _HexToKey($hex))
-			$pressed = True
-			ExitLoop
-		 EndIf
-	  Next
+      For $h = 8 To 254
+         Local $hex = Hex($h)
+         If _IsPressed($hex, $hDLL) Then
+            ; '-' disables the base key
+            If $hex = Hex(189) Then
+               $iHotkeyBasePress = "-"
+               GUICtrlSetData($u_HotkeyPresser, "-")
+            Else
+               $iHotkeyBasePress = $hex
+               GUICtrlSetData($u_HotkeyPresser, _HexToKey($hex))
+            EndIf
+            $pressed = True
+            ExitLoop
+         EndIf
+      Next
    WEnd
    SplashOff()
 EndFunc   ;==>_OnSettingsButtonClickEditHotkeyPress

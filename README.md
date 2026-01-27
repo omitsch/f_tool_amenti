@@ -64,8 +64,15 @@ Development since then by Amenti
 ### 2.8.1
 - Bugfix: Sound was playing even when sounds were disabled
 
+### Unreleased
+- QoL changes for keyboards with additional keys (e.g. Logitech G-keys / F13+)
+	- Basekey is now optional — set it to "-" to use single-key hotkeys
+	- F13–F24 are displayed correctly (instead of "??")
+	- Hotkey field width adjusted to fit longer key names (e.g. F10, F13)
+- Hotkey capture improved: after assigning a hotkey, the tool waits until the key is released to prevent accidental immediate activation
+
 ## Built With
-AutoIt v3.3.14.5
+AutoIt v3.3.18.0
 
 ## How to compile 
 ### Install AutoIt

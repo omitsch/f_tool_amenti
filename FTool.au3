@@ -161,9 +161,9 @@ GUICtrlSetOnEvent(-1, "_OnSettingsClick")
 
 		 ; Hotkey
 		 GUICtrlCreateLabel("Hotkey", $iLeft+$iCol1 + 99 + ($iPosH * $iSpaceX), $iTop+49 + ($iPosV * $iSpaceY))
-		 $g_aSpammers[$spammerNumber][$g_eHotkeyLabel] = GUICtrlCreateInput("-", $iLeft+$iCol1 + 99 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 19, 20)
+		 $g_aSpammers[$spammerNumber][$g_eHotkeyLabel] = GUICtrlCreateInput("-", $iLeft+$iCol1 + 99 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 30, 20)
 		 GUICtrlSetState(-1, $GUI_DISABLE)
-		 $g_aSpammers[$spammerNumber][$g_eHotkeyButton] = GUICtrlCreateButton("+", $iLeft+$iCol1 + 120 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 14, 20)
+		 $g_aSpammers[$spammerNumber][$g_eHotkeyButton] = GUICtrlCreateButton("+", $iLeft+$iCol1 + 131 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 14, 20)
 		 GUICtrlSetOnEvent(-1, "_OnButtonClickSpammerHotkey")
 		 GUICtrlSetBkColor(-1, $COLOR_DARK1)
 
@@ -239,9 +239,9 @@ GUICtrlSetOnEvent(-1, "_OnSettingsClick")
 
 		 ; Hotkey
 		 GUICtrlCreateLabel("Hotkey", $iLeft+$iCol1-4 + ($iPosH * $iSpaceX), $iTop+49 + ($iPosV * $iSpaceY))
-		 $g_aMultiPressers[$presserNumber][11] = GUICtrlCreateInput("-", $iLeft+$iCol1-4 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 19, 20)
+		 $g_aMultiPressers[$presserNumber][11] = GUICtrlCreateInput("-", $iLeft+$iCol1-4 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 24, 20)
 		 GUICtrlSetState(-1, $GUI_DISABLE)
-		 $g_aMultiPressers[$presserNumber][10] = GUICtrlCreateButton("+", $iLeft+$iCol1+17 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 14, 20)
+		 $g_aMultiPressers[$presserNumber][10] = GUICtrlCreateButton("+", $iLeft+$iCol1+22 + ($iPosH * $iSpaceX), $iTop+64 + ($iPosV * $iSpaceY), 14, 20)
 		 GUICtrlSetOnEvent(-1, "_OnButtonClickPresserHotkey")
 		 GUICtrlSetBkColor(-1, $COLOR_DARK1)
 
@@ -282,11 +282,20 @@ GUISetState(@SW_SHOW, $hMainGUI)
 
 Local $hDLL = DllOpen("user32.dll")
 
+; Treat an empty/disabled base key as "always pressed" so hotkeys can be single-key (e.g. F15 or G3 on Logitech keyboards).
+Func _BaseKeyDown($sBaseKey, $hDLL)
+   Local $b = StringStripWS($sBaseKey, 3)
+   If $b = "" Or $b = "-" Or $b = "0" Or $b = "00000000" Or StringLower($b) = "none" Then
+      Return True
+   EndIf
+   Return _IsPressed($b, $hDLL)
+EndFunc
+
 ; Loop to check for user key inputs and to disable spammers on closed windows
 While 1
    If Not $bSettingsOpen Then
 	  ; When Presser Hotkey Base is pressed
-	  If _IsPressed($iHotkeyBasePress, $hDLL) Then
+	  If _BaseKeyDown($iHotkeyBasePress, $hDLL) Then
 		 ; check all presser Hotkeys
 		 For $h = 0 To UBound($g_aMultiPressers) - 1
 			Local $key = $g_aMultiPressers[$h][10]
@@ -302,7 +311,7 @@ While 1
 		 Next
 	  EndIf
 	  ; When Spammer Hotkey Base is pressed
-	  If _IsPressed($iHotkeyBaseSpam, $hDLL) Then
+	  If _BaseKeyDown($iHotkeyBaseSpam, $hDLL) Then
 	   ; check all spammer Hotkeys
 		 For $h = 0 To UBound($g_aSpammers) - 1
 			Local $key = $g_aSpammers[$h][$g_eHotkey]

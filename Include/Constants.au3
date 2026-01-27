@@ -119,6 +119,30 @@ Func HexToKey($hex)
 	  $output = "F11"
    ElseIf $hex = Hex("0x7B") Then
 	  $output = "F12"
+   ElseIf $hex = Hex("0x7C") Then
+      $output = "F13"
+   ElseIf $hex = Hex("0x7D") Then
+      $output = "F14"
+   ElseIf $hex = Hex("0x7E") Then
+      $output = "F15"
+   ElseIf $hex = Hex("0x7F") Then
+      $output = "F16"
+   ElseIf $hex = Hex("0x80") Then
+      $output = "F17"
+   ElseIf $hex = Hex("0x81") Then
+      $output = "F18"
+   ElseIf $hex = Hex("0x82") Then
+      $output = "F19"
+   ElseIf $hex = Hex("0x83") Then
+      $output = "F20"
+   ElseIf $hex = Hex("0x84") Then
+      $output = "F21"
+   ElseIf $hex = Hex("0x85") Then
+      $output = "F22"
+   ElseIf $hex = Hex("0x86") Then
+      $output = "F23"
+   ElseIf $hex = Hex("0x87") Then
+      $output = "F24"
    EndIf
    Return $output
 EndFunc
