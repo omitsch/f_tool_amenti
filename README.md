@@ -1,5 +1,7 @@
+> **Solar Edition (SE):** Unofficial guild build for Solar.
+> This release exists so guild members can use the latest hotkey improvements immediately (upstream PR is open).
 
-  
+
 # FTool by Amenti and Garu
 [GitHub Link](https://github.com/lucaw9/f_tool_amenti/)
 
@@ -64,10 +66,10 @@ Development since then by Amenti
 ### 2.8.1
 - Bugfix: Sound was playing even when sounds were disabled
 
-### Unreleased
+### 2.8.2 (SE / Solar Edition)
 - QoL changes for keyboards with additional keys (e.g. Logitech G-keys / F13+)
-	- Basekey is now optional — set it to "-" to use single-key hotkeys
-	- F13–F24 are displayed correctly (instead of "??")
+	- Basekey is now optional — set it to `-` to use single-key hotkeys
+	- F13–F24 are displayed correctly (instead of `??`)
 	- Hotkey field width adjusted to fit longer key names (e.g. F10, F13)
 - Hotkey capture improved: after assigning a hotkey, the tool waits until the key is released to prevent accidental immediate activation
 
