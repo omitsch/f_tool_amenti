@@ -1,9 +1,9 @@
 #Region ;**** Directives created by AutoIt3Wrapper_GUI ****
 #AutoIt3Wrapper_Icon=Resources\aibatt.ico
 #AutoIt3Wrapper_Res_Description=FTool by Amenti
-#AutoIt3Wrapper_Res_Fileversion=2.8.2 SE
+#AutoIt3Wrapper_Res_Fileversion=2.9.0 SE
 #AutoIt3Wrapper_Res_ProductName=FTool by Amenti
-#AutoIt3Wrapper_Res_ProductVersion=2.8.2 SE
+#AutoIt3Wrapper_Res_ProductVersion=2.9.0 SE
 #EndRegion ;**** Directives created by AutoIt3Wrapper_GUI ****
 
 ; Mandatory execution as administrator
@@ -22,7 +22,7 @@ Opt("TrayMenuMode", 1) ; Disable default tray menu
 Opt("TrayOnEventMode", 1) ; Enable OnEvent functions notifications for the tray
 
 ; GUI Window variables
-Local const $sTitle = "FTool by Amenti 2.8.2 SE"
+Local const $sTitle = "FTool by Amenti 2.9.0 SE"
 Local $iWinWidth = 286
 Local $iWinHeight = 420
 Local $iWinLeft = -1
@@ -31,6 +31,7 @@ Local $iOrientation = "vertical"
 Local $iRows = 1
 Local $iHotkeyBaseSpam = ""
 Local $iHotkeyBasePress = ""
+Local $iHotkeyStopAll = ""
 Local $bSettingsOpen = False
 Global $iKeyLoopTime = 100
 Global $bSoundsEnabled = 0
@@ -53,6 +54,7 @@ _ReadRows($iRows)
 _ReadKeyLoopTime($iKeyLoopTime)
 Global $g_Tabs = _getTabArray() ; Two-dimensional: [ArrayNumber][0 = Name, 1 = Spammers, 2 = MultiPressers]
 _ReadHotkeyBase($iHotkeyBaseSpam, $iHotkeyBasePress)
+_ReadStopAllHotkey($iHotkeyStopAll)
 _ReadSounds($bSoundsEnabled, $sSoundFileSpamStart, $sSoundFileSpamStop, $sSoundFilePresser)
 
 Local $iMaxDepth = 1
@@ -294,6 +296,15 @@ EndFunc
 ; Loop to check for user key inputs and to disable spammers on closed windows
 While 1
    If Not $bSettingsOpen Then
+	  ; Stop All hotkey (global panic). Set StopAllHotkey to '-' in Settings.ini to disable.
+      If $iHotkeyStopAll <> "-" And $iHotkeyStopAll <> "" Then
+         If _IsPressed($iHotkeyStopAll, $hDLL) Then
+            _StopAllSpammers()
+            While _IsPressed($iHotkeyStopAll, $hDLL)
+               Sleep(50)
+            WEnd
+         EndIf
+      EndIf
 	  ; When Presser Hotkey Base is pressed
 	  If _BaseKeyDown($iHotkeyBasePress, $hDLL) Then
 		 ; check all presser Hotkeys
@@ -330,6 +341,39 @@ While 1
    EndIf
    Sleep($iKeyLoopTime); Sleep to reduce CPU usage
 WEnd
+
+Func _StopAllSpammers()
+   ; Stop all active spammers and reset their UI state.
+   ; Play the normal "spammer stop" sound exactly once (via _SpamStop).
+
+   Local $prevSounds = $bSoundsEnabled
+   Local $playedSound = False
+
+   For $i = 0 To UBound($g_aSpammers) - 1
+      ; g_eSpamPID is set when a spammer is running
+      If $g_aSpammers[$i][$g_eSpamPID] <> "" Then
+
+         ; For the first stopped spammer: allow _SpamStop() to play its stop sound
+         If Not $playedSound Then
+            $bSoundsEnabled = $prevSounds
+            _SpamStop($i)
+            $playedSound = True
+
+            ; Disable sounds for the remaining stops to avoid spam
+            $bSoundsEnabled = 0
+         Else
+            _SpamStop($i)
+         EndIf
+
+      EndIf
+   Next
+
+   ; Restore previous sound setting
+   $bSoundsEnabled = $prevSounds
+
+   ; Fallback feedback if nothing was stopped
+   If Not $playedSound Then Beep(880, 120)
+EndFunc   ;==>_StopAllSpammers
 
 Func _Exit()
    _IniSave() ; Save values to the INI file

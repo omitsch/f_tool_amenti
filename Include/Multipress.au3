@@ -79,7 +79,7 @@ Func _OnButtonClickPresserHotkey()
    ; loop until key is pressed
    While Not $pressed
       ; check all possible keys
-      For $h = 8 To 254
+      For $h = 5 To 254
          Local $hex = Hex($h)
          If _IsPressed($hex, $hDLL) Then
             $picked = $hex

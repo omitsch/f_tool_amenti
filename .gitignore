@@ -1,1 +1,7 @@
+#build Ftool.exe
 build_ftool.cmd
+
+# build artifacts
+FTool.exe
+Subfiles/Spammer.exe
+Subfiles/Presser.exe

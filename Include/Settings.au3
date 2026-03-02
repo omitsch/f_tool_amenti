@@ -50,6 +50,11 @@ Func _ReadHotkeyBase(ByRef $iHotkeyBaseSpam, ByRef $iHotkeyBasePress)
    $iHotkeyBasePress = IniRead($sFilePath, "General", "HotkeyBasePresser", "000000A0")
 EndFunc
 
+Func _ReadStopAllHotkey(ByRef $iHotkeyStopAll)
+   ; Global panic key to stop all active spammers. Set to '-' to disable.
+   $iHotkeyStopAll = IniRead($sFilePath, "General", "StopAllHotkey", "00000013") ; default: PAUSE
+EndFunc
+
 Func _ReadSounds(ByRef $SoundsEnabled, ByRef $SoundFileSpamStart, ByRef $SoundFileSpamStop, ByRef $SoundFilePresser)
    $SoundsEnabled = IniRead($sFilePath, "General", "SoundsEnabled", 0)
    $SoundFileSpamStart = IniRead($sFilePath, "General", "SoundSpamStart", "750hz.mp3")
@@ -191,7 +196,7 @@ Local $SettingsRows
 Func _OnSettingsClick()
    $bSettingsOpen = True
 
-   Local $iSettingsHeight = 763
+   Local $iSettingsHeight = 791
    Local $iSettingsWidth = 286
 
    $hSettingsGUI = GUICreate("Settings", $iSettingsWidth, $iSettingsHeight, WinGetPos($hMainGUI)[0], WinGetPos($hMainGUI)[1]+50)
@@ -327,8 +332,20 @@ Func _OnSettingsClick()
    GUICtrlSetColor(-1, $COLOR_WHITE)
    GUICtrlSetBkColor(-1, $COLOR_DARK1)
 
+   ; Stop All
+   GUICtrlCreateLabel("Stop All: ", $iCol1, $HotkeysY + 56)
+   GUICtrlSetColor(-1, $COLOR_WHITE)
+   GUICtrlSetBkColor(-1, $COLOR_DARK2)
+   Global $u_HotkeyStopAll = GUICtrlCreateLabel(_HexToKey($iHotkeyStopAll), $iCol1 + 80, $HotkeysY + 56, 100)
+   GUICtrlSetColor(-1, $COLOR_WHITE)
+   GUICtrlSetBkColor(-1, $COLOR_DARK2)
+   GUICtrlCreateButton("Edit", $iCol3 - 40, $HotkeysY + 56 - 4, 44, 20)
+   GUICtrlSetOnEvent(-1, "_OnSettingsButtonClickEditHotkeyStopAll")
+   GUICtrlSetColor(-1, $COLOR_WHITE)
+   GUICtrlSetBkColor(-1, $COLOR_DARK1)
+
    ; Sounds
-   Local $SoundsY = 465
+   Local $SoundsY = 493
    ; Press
    GUISetFont(9, 800)
    GUICtrlCreateLabel("Sounds ", $iCol1, $SoundsY)
@@ -377,7 +394,7 @@ Func _OnSettingsClick()
    GUICtrlSetBkColor(-1, $COLOR_DARK1)
 
    ; KeyLoopTime
-   Local $KeyLoopTimeY = 598
+   Local $KeyLoopTimeY = 626
 
    GUISetFont(9, 800)
    GUICtrlCreateLabel("Key Loop Time", $iCol1, $KeyLoopTimeY)
@@ -393,7 +410,7 @@ Func _OnSettingsClick()
 
 
    ; Buttons at Bottom
-   Local $ButtonsY = 723
+   Local $ButtonsY = 751
 
    ; Save button
    GUICtrlCreateButton("Save", 140, $ButtonsY, 60, 30)
@@ -427,12 +444,13 @@ EndFunc ;==>_ExitSettings
 Local $tab_text = "Specify a tabname, amount of spammers, and amount of pressers." & @CRLF & "Example: Default,4,1"
 
 Local $HotkeyBaseText = "Press a key." & @CRLF & "This key will be the base for this hotkey." & @CRLF & "Example: Press SHIFT and your hotkeys will be SHIFT + the key you set for the action." & @CRLF & "Press '-' to disable the base key (single-key hotkeys)." & @CRLF & "Some keys might be displayed as ?? but will still work."
+Local $StopAllHotkeyText = "Press a key to stop all active spammers." & @CRLF & "Press '-' to disable this hotkey."
 
 Func _OnSettingsButtonClickEditHotkeySpam()
    SplashTextOn("Edit hotkey base for spammers", $HotkeyBaseText, 300, 100, WinGetPos($hMainGUI)[0], WinGetPos($hMainGUI)[1]+100, 0, "", 8)
    Local $pressed = False
    While Not $pressed
-      For $h = 8 To 254
+      For $h = 5 To 254
          Local $hex = Hex($h)
          If _IsPressed($hex, $hDLL) Then
             ; '-' disables the base key
@@ -473,6 +491,28 @@ Func _OnSettingsButtonClickEditHotkeyPress()
    WEnd
    SplashOff()
 EndFunc   ;==>_OnSettingsButtonClickEditHotkeyPress
+
+Func _OnSettingsButtonClickEditHotkeyStopAll()
+   SplashTextOn("Edit stop all hotkey", $StopAllHotkeyText, 320, 100, WinGetPos($hMainGUI)[0], WinGetPos($hMainGUI)[1]+100, 0, "", 8)
+   Local $pressed = False
+   While Not $pressed
+      For $h = 8 To 254
+         Local $hex = Hex($h)
+         If _IsPressed($hex, $hDLL) Then
+            If $hex = Hex(189) Then
+               $iHotkeyStopAll = "-"
+               GUICtrlSetData($u_HotkeyStopAll, "-")
+            Else
+               $iHotkeyStopAll = $hex
+               GUICtrlSetData($u_HotkeyStopAll, _HexToKey($hex))
+            EndIf
+            $pressed = True
+            ExitLoop
+         EndIf
+      Next
+   WEnd
+   SplashOff()
+EndFunc   ;==>_OnSettingsButtonClickEditHotkeyStopAll
 
 Func _OnSettingsButtonClickAdd()
    Local $input = InputBox("Add tab", $tab_text, "", "", 300, 160)
@@ -535,6 +575,7 @@ Func _OnSettingsButtonClickSave()
    IniWrite($sFilePath, "General", "Rows", $SettingsRows)
    IniWrite($sFilePath, "General", "HotkeyBaseSpammer", $iHotkeyBaseSpam)
    IniWrite($sFilePath, "General", "HotkeyBasePresser", $iHotkeyBasePress)
+   IniWrite($sFilePath, "General", "StopAllHotkey", $iHotkeyStopAll)
    $iKeyLoopTime = GUICtrlRead($KeyLoopTimeInput)
    IniWrite($sFilePath, "General", "KeyLoopTime", $iKeyLoopTime)
    Local $WindowNameInput = GUICtrlRead($SettingsWindowName)

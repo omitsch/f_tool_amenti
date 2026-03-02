@@ -23,6 +23,8 @@ Func HexToKey($hex)
 	  $output = "BS"
    ElseIf $hex = Hex("0x09") Then
 	  $output = "TB"
+   ElseIf $hex = Hex("0x13") Then
+      $output = "PAUSE"
    ElseIf $hex = Hex("0x30") Then
 	  $output = "0"
    ElseIf $hex = Hex("0x31") Then
@@ -143,6 +145,10 @@ Func HexToKey($hex)
       $output = "F23"
    ElseIf $hex = Hex("0x87") Then
       $output = "F24"
+   ElseIf $hex = Hex("0x05") Then
+	  $output = "M4"
+   ElseIf $hex = Hex("0x06") Then
+      $output = "M5"
    EndIf
    Return $output
 EndFunc

@@ -66,12 +66,17 @@ Development since then by Amenti
 ### 2.8.1
 - Bugfix: Sound was playing even when sounds were disabled
 
-### 2.8.2 (SE / Solar Edition)
+### 2.8.2 SE
 - QoL changes for keyboards with additional keys (e.g. Logitech G-keys / F13+)
 	- Basekey is now optional — set it to `-` to use single-key hotkeys
 	- F13–F24 are displayed correctly (instead of `??`)
 	- Hotkey field width adjusted to fit longer key names (e.g. F10, F13)
 - Hotkey capture improved: after assigning a hotkey, the tool waits until the key is released to prevent accidental immediate activation
+
+## 2.9.0 SE
+- Added global "Stop All" hotkey (default: "PAUSE") to stop all active spammers at once (with feedback sound/beep).
+- Mouse side buttons (M4/M5) can now be assigned as hotkeys.
+- Binaries (Spammer/Presser) rebuilt from source (x86) due to Microsoft Defender false positives.
 
 ## Built With
 AutoIt v3.3.18.0
